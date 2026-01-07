@@ -3,6 +3,7 @@ import { useState } from "react";
 import axios from "axios";
 import { FaGithub, FaLinkedin, FaGlobe } from "react-icons/fa";
 import { MdEmail, MdPhone, MdLocationOn } from "react-icons/md";
+import { nanoid } from "nanoid";  
 
 
 function App() {
@@ -24,6 +25,15 @@ function App() {
   const [certifications, setCertifications] = useState("");
 
   const [aiLoading, setAiLoading] = useState(false);
+const [education, setEducation] = useState([
+  {
+    id: nanoid(),
+    degree: "",
+    institution: "",
+    duration: "",
+    details: "",
+  },
+]);
 
   // THEMES / TEMPLATES
   const [theme, setTheme] = useState("warm");
@@ -63,10 +73,10 @@ function App() {
 
   // Experience / Projects
   const [experiences, setExperiences] = useState([
-    { id: Date.now(), title: "", company: "", duration: "", description: "" },
+    { id: nanoid(), title: "", company: "", duration: "", description: "" },
   ]);
   const [projects, setProjects] = useState([
-    { id: Date.now() + 1, name: "", description: "" },
+    { id: nanoid(), name: "", description: "" },
   ]);
 
   // AI call helper (generic)
@@ -137,10 +147,33 @@ function App() {
   const addExperience = () =>
     setExperiences((prev) => [
       ...prev,
-      { id: Date.now(), title: "", company: "", duration: "", description: "" },
+      { id: nanoid(), title: "", company: "", duration: "", description: "" },
     ]);
   const removeExperience = (index) =>
     setExperiences((prev) => prev.filter((_, i) => i !== index));
+ 
+  const updateEducation = (index, field, value) =>
+  setEducation(prev => {
+    const copy = [...prev];
+    copy[index] = { ...copy[index], [field]: value };
+    return copy;
+  });
+
+const addEducation = () =>
+  setEducation(prev => [
+    ...prev,
+    {
+      id: nanoid(),
+      degree: "",
+      institution: "",
+      duration: "",
+      details: "",
+    },
+  ]);
+
+const removeEducation = (index) =>
+  setEducation(prev => prev.filter((_, i) => i !== index));
+
 
   // Project handlers
   const updateProject = (index, field, value) =>
@@ -152,7 +185,7 @@ function App() {
   const addProject = () =>
     setProjects((prev) => [
       ...prev,
-      { id: Date.now(), name: "", description: "" },
+      { id: nanoid(), name: "", description: "" },
     ]);
   const removeProject = (index) =>
     setProjects((prev) => prev.filter((_, i) => i !== index));
@@ -360,6 +393,64 @@ function App() {
 
             <button onClick={addExperience} className="mt-4 w-full rounded-2xl border border-dashed border-[#4a3a32] bg-[#120c10] py-2.5 text-sm text-amber-300">+ Add Experience</button>
           </div>
+ 
+ {/* EDUCATION */}
+<div className="rounded-3xl bg-[#0c0b10] border border-[#2c222b] px-5 py-5">
+  <div className="flex items-center gap-3 mb-3">
+    <div className="h-8 w-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-sm font-bold text-black">
+      🎓
+    </div>
+    <h2 className="text-base md:text-lg font-semibold">Education</h2>
+  </div>
+
+  <div className="space-y-4">
+    {education.map((edu, index) => (
+      <div key={edu.id} className="rounded-2xl bg-[#090811] border border-[#2d2734] px-4 py-4 space-y-2">
+        <div className="flex justify-between">
+          <p className="text-[11px] text-slate-400">Education {index + 1}</p>
+          {education.length > 1 && (
+            <button onClick={() => removeEducation(index)} className="text-[11px] text-rose-400">
+              Delete
+            </button>
+          )}
+        </div>
+
+        <input
+          placeholder="Degree (e.g. B.Tech in CSE)"
+          value={edu.degree}
+          onChange={(e) => updateEducation(index, "degree", e.target.value)}
+          className="w-full rounded-xl bg-black/60 border border-[#382b3a] px-3 py-2 text-sm"
+        />
+
+        <input
+          placeholder="Institution"
+          value={edu.institution}
+          onChange={(e) => updateEducation(index, "institution", e.target.value)}
+          className="w-full rounded-xl bg-black/60 border border-[#382b3a] px-3 py-2 text-sm"
+        />
+
+        <input
+          placeholder="Duration (e.g. 2021 – 2025)"
+          value={edu.duration}
+          onChange={(e) => updateEducation(index, "duration", e.target.value)}
+          className="w-full rounded-xl bg-black/60 border border-[#382b3a] px-3 py-2 text-sm"
+        />
+
+        <textarea
+          placeholder="Achievements, CGPA, coursework (optional)"
+          value={edu.details}
+          onChange={(e) => updateEducation(index, "details", e.target.value)}
+          className="w-full min-h-[60px] rounded-xl bg-black/60 border border-[#382b3a] px-3 py-2 text-sm"
+        />
+      </div>
+    ))}
+  </div>
+
+  <button onClick={addEducation} className="mt-4 w-full rounded-2xl border border-dashed border-[#4a3a32] bg-[#120c10] py-2.5 text-sm text-amber-300">
+    + Add Education
+  </button>
+</div>
+
 
           {/* SKILLS */}
           <div className="rounded-3xl bg-[#0c0b10] border border-[#2c222b] px-5 py-5">
@@ -441,6 +532,7 @@ function App() {
           </div>
         </section>
 
+
         {/* RIGHT – Live Preview */}
         <section className="space-y-3">
           <div className="flex items-center justify-between text-[11px] text-slate-300 px-1 print:hidden">
@@ -472,7 +564,7 @@ function App() {
     </h1>
 
     {/* Contact row */}
-    <div className="mt-3 flex flex-wrap gap-6 text-sm text-slate-700">
+    <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-700">
       {email && (
         <span className="flex items-center gap-1">
           <MdEmail /> {email}
@@ -488,33 +580,49 @@ function App() {
           <MdLocationOn /> {location}
         </span>
       )}
-    </div>
+   
 
     {/* Links */}
     <div className="mt-3 flex gap-6 text-sm text-slate-800">
+      {github && (
+  <a href={github} target="_blank" className="flex items-center gap-2">
+    <FaGithub />
+  </a>
+)}
+
       <span className="flex items-center gap-2">
-        <FaGithub /> GitHub
+        {linkedin && (
+  <a href={linkedin} target="_blank" className="flex items-center gap-2">
+    <FaLinkedin />
+  </a>
+)}
+
       </span>
       <span className="flex items-center gap-2">
-        <FaLinkedin /> LinkedIn
-      </span>
-      <span className="flex items-center gap-2">
-        <FaGlobe /> Portfolio
+            {portfolio && (
+  <a href={portfolio} target="_blank" className="flex items-center gap-2">
+    <FaGlobe />
+  </a>
+)}
       </span>
     </div>
 
     {/* GRADIENT LINE (FIXED & ALWAYS VISIBLE) */}
-    <div className="mt-5 h-[3px] w-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500" />
-  </div>
+    <div className="mt-5 h-[3px] w-full
+  bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500
+  print:bg-none print:border-t-2 print:border-amber-500"
+/>
 
+  </div>
+ </div>
   {/* CONTENT */}
   <div className="px-8 pb-8 space-y-8 text-[14px] leading-relaxed">
     {/* SECTION TITLE */}
     {summary && (
       <section>
-        <span className="inline-block rounded-md border border-amber-400 px-4 py-1 text-sm font-semibold tracking-wide text-slate-900 bg-amber-50">
-          PROFESSIONAL SUMMARY
-        </span>
+        <h3 className={`inline-block rounded-md border border-amber-400 px-3 py-1 rounded-md text-sm font-semibold tracking-[0.08em] uppercase mb-3 ${currentTheme.pillBg} ${currentTheme.sectionHeading}`}>
+                   PROFESSIONAL SUMMARY
+                  </h3>
 
         <p className="mt-4 text-slate-800 text-justify">
           {summary}
@@ -525,9 +633,9 @@ function App() {
     {/* EXPERIENCE */}
     {experiences.some(e => e.title || e.company) && (
       <section>
-        <span className="inline-block rounded-md border border-amber-400 px-4 py-1 text-sm font-semibold tracking-wide bg-amber-50">
-          WORK EXPERIENCE
-        </span>
+        <h3 className={`inline-block rounded-md border border-amber-400 px-3 py-1 rounded-md text-sm font-semibold tracking-[0.08em] uppercase mb-3 ${currentTheme.pillBg} ${currentTheme.sectionHeading}`}>
+                    WORK EXPERIENCE
+                  </h3>
 
         <div className="mt-4 space-y-6">
           {experiences.map(exp => (
@@ -550,47 +658,81 @@ function App() {
       </section>
     )}
 
-    {/* SKILLS */}
-    {skillTags.length > 0 && (
-      <section>
-        <span className="inline-block rounded-md border border-amber-400 px-4 py-1 text-sm font-semibold tracking-wide bg-amber-50">
-          SKILLS
-        </span>
+{education.some(e => e.degree) && (
+  <section>
+    <h3 className={`inline-block rounded-md border border-amber-400 px-3 py-1 rounded-md text-sm font-semibold tracking-[0.08em] uppercase mb-3 ${currentTheme.pillBg} ${currentTheme.sectionHeading}`}>
+                    EDUCATION
+                  </h3>
 
-        <div className="mt-4 grid grid-cols-2 gap-10">
-          {/* TECHNICAL */}
-          <div>
-            <h4 className="font-semibold text-slate-900 mb-2">
-              Technical Skills
-            </h4>
-            <div className="flex flex-wrap gap-4 text-slate-800">
-              {skillTags.map((s, i) => (
-                <span key={i}>• {s}</span>
-              ))}
-            </div>
+    <div className="mt-4 space-y-4">
+      {education.map(edu => (
+        <div key={edu.id}>
+          <div className="flex justify-between">
+            <p className="font-semibold text-slate-900">
+              {edu.degree}
+            </p>
+            <span className="text-sm text-slate-500">
+              {edu.duration}
+            </span>
           </div>
+          <p className="text-slate-800">{edu.institution}</p>
+          {edu.details && (
+            <p className="mt-1 text-slate-700 whitespace-pre-line">
+              {edu.details}
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+)}
 
-          {/* SOFT */}
-          <div>
-            <h4 className="font-semibold text-slate-900 mb-2">
-              Soft Skills
-            </h4>
-            <div className="flex flex-wrap gap-4 text-slate-800">
-              <span>• Communication</span>
-              <span>• Teamwork</span>
-              <span>• Problem Solving</span>
-            </div>
+    {/* SKILLS */}
+    {(techTags.length > 0 || softTags.length > 0) && (
+  <section>
+    <h3 className={`inline-block rounded-md border border-amber-400 px-3 py-1 rounded-md text-sm font-semibold tracking-[0.08em] uppercase mb-3 ${currentTheme.pillBg} ${currentTheme.sectionHeading}`}>
+                    SKILLS
+                  </h3>
+
+    <div className="mt-4 grid grid-cols-2 gap-10">
+      {/* TECHNICAL */}
+      {techTags.length > 0 && (
+        <div>
+          <h4 className="font-semibold text-slate-900 mb-2">
+            Technical Skills
+          </h4>
+          <div className="flex flex-wrap gap-4 text-slate-800">
+            {techTags.map((s, i) => (
+              <span key={i}>• {s}</span>
+            ))}
           </div>
         </div>
-      </section>
-    )}
+      )}
+
+      {/* SOFT */}
+      {softTags.length > 0 && (
+        <div>
+          <h4 className="font-semibold text-slate-900 mb-2">
+            Soft Skills
+          </h4>
+          <div className="flex flex-wrap gap-4 text-slate-800">
+            {softTags.map((s, i) => (
+              <span key={i}>• {s}</span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
 
     {/* PROJECTS */}
     {projects.some(p => p.name) && (
       <section>
-        <span className="inline-block rounded-md border border-amber-400 px-4 py-1 text-sm font-semibold tracking-wide bg-amber-50">
-          PROJECTS
-        </span>
+        <h3 className={`inline-block rounded-md border border-amber-400 px-3 py-1 rounded-md text-sm font-semibold tracking-[0.08em] uppercase mb-3 ${currentTheme.pillBg} ${currentTheme.sectionHeading}`}>
+                    PROJECTS
+                  </h3>
 
         <div className="mt-4 space-y-4">
           {projects.map(p => (
@@ -612,7 +754,7 @@ function App() {
               {/* Achievements */}
               {achievements && (
                 <section>
-                  <h3 className={`inline-block px-3 py-1 rounded-md text-sm font-semibold tracking-[0.08em] uppercase mb-3 ${currentTheme.pillBg} ${currentTheme.sectionHeading}`}>
+                  <h3 className={`inline-block rounded-md border border-amber-400 px-3 py-1 rounded-md text-sm font-semibold tracking-[0.08em] uppercase mb-3 ${currentTheme.pillBg} ${currentTheme.sectionHeading}`}>
                     Achievements
                   </h3>
                   <div className="whitespace-pre-line text-slate-800">{achievements}</div>
@@ -622,7 +764,7 @@ function App() {
               {/* Certifications */}
               {certifications && (
                 <section>
-                  <h3 className={`inline-block px-3 py-1 rounded-md text-sm font-semibold tracking-[0.08em] uppercase mb-3 ${currentTheme.pillBg} ${currentTheme.sectionHeading}`}>
+                  <h3 className={`inline-block rounded-md border border-amber-400 px-3 py-1 rounded-md text-sm font-semibold tracking-[0.08em] uppercase mb-3 ${currentTheme.pillBg} ${currentTheme.sectionHeading}`}>
                     Certifications
                   </h3>
                   <div className="whitespace-pre-line text-slate-800">{certifications}</div>
